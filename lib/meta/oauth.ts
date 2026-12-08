@@ -103,6 +103,8 @@ export function getAuthorizationUrl(redirectUri: string, state: string): string 
       config_id: requireEnv("META_LOGIN_CONFIG_ID"),
       redirect_uri: redirectUri,
       response_type: "code",
+      override_default_response_type: "true",
+      display: "popup",
       prompt: "login",
       state,
     });
