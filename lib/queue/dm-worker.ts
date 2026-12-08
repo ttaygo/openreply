@@ -1076,6 +1076,8 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
     .split(":");
   const fromOpeningDm = marker === "open";
 
+  console.log("[postback-debug] start", JSON.stringify({ instagramAccountId, userId, payload, fallback, automationId, fromOpeningDm }));
+
   const automation = await prisma.automation.findFirst({
     where: { id: automationId, isActive: true, ...connectionScope(job.data) },
     include: {
@@ -1093,6 +1095,7 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
     automation.instagramAccount.instagramId !== instagramAccountId ||
     !hasInstagramCredentials(automation.instagramAccount)
   ) {
+    console.log("[postback-debug] bail: automation/account mismatch", JSON.stringify({ found: Boolean(automation), acctMatch: automation ? automation.instagramAccount.instagramId === instagramAccountId : null, hasCreds: automation ? hasInstagramCredentials(automation.instagramAccount) : null }));
     return;
   }
 
@@ -1153,6 +1156,7 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
       context: accessToken,
       recipientId: userId,
     });
+    console.log("[postback-debug] follow status", JSON.stringify({ follows, fallback, fromOpeningDm }));
     // A read fallback needs a confirmed follow. Instagram only reports follow
     // status once the person has tapped a button (before that it answers
     // "User consent is required", i.e. null), so failing open here handed the
@@ -1296,6 +1300,7 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
           context: "postback",
         }),
     });
+    console.log("[postback-debug] reveal delivered:", delivered);
     if (!delivered) {
       await releaseWorkspaceDMReservation(
         automation.workspaceId,
