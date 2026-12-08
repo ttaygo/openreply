@@ -430,8 +430,6 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
     orderBy: { createdAt: "asc" },
   });
 
-  console.log("[comment-debug]", JSON.stringify({ instagramAccountId, accountConnectionId: job.data.accountConnectionId, commentText, mediaId, originalMediaId, automationsFound: automations.length, automationIds: automations.map(a => a.id) }));
-
   // Set once this job has left the comment's DM to another job: it was held for
   // later (the requeued job runs every campaign again) or another job already
   // holds its slot. Public replies still go out for the remaining campaigns.
@@ -1078,10 +1076,6 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
     .split(":");
   const fromOpeningDm = marker === "open";
 
-  console.log("[postback-debug] start", JSON.stringify({ instagramAccountId, userId, payload, fallback, automationId, fromOpeningDm, accountConnectionId: job.data.accountConnectionId }));
-  const rawAutomation = await prisma.automation.findUnique({ where: { id: automationId } });
-  console.log("[postback-debug] raw automation lookup", JSON.stringify(rawAutomation ? { isActive: rawAutomation.isActive, instagramAccountId: rawAutomation.instagramAccountId, workspaceId: rawAutomation.workspaceId } : null));
-
   const automation = await prisma.automation.findFirst({
     where: { id: automationId, isActive: true, ...connectionScope(job.data) },
     include: {
@@ -1099,7 +1093,6 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
     automation.instagramAccount.instagramId !== instagramAccountId ||
     !hasInstagramCredentials(automation.instagramAccount)
   ) {
-    console.log("[postback-debug] bail: automation/account mismatch", JSON.stringify({ found: Boolean(automation), acctMatch: automation ? automation.instagramAccount.instagramId === instagramAccountId : null, hasCreds: automation ? hasInstagramCredentials(automation.instagramAccount) : null }));
     return;
   }
 
@@ -1160,7 +1153,6 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
       context: accessToken,
       recipientId: userId,
     });
-    console.log("[postback-debug] follow status", JSON.stringify({ follows, fallback, fromOpeningDm }));
     // A read fallback needs a confirmed follow. Instagram only reports follow
     // status once the person has tapped a button (before that it answers
     // "User consent is required", i.e. null), so failing open here handed the
@@ -1304,7 +1296,6 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
           context: "postback",
         }),
     });
-    console.log("[postback-debug] reveal delivered:", delivered);
     if (!delivered) {
       await releaseWorkspaceDMReservation(
         automation.workspaceId,
