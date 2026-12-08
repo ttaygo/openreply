@@ -71,6 +71,14 @@ export async function processInstagramWebhook({ payload: incoming, provider, wor
       payload as Parameters<typeof parsePostbackEvents>[0]
     );
 
+    // TEMP DEBUG (remove after diagnosing missing postback flow):
+    console.log(
+      "[webhook-debug] entries:",
+      JSON.stringify(payload.entry?.map((e) => ({ id: e.id, hasMessaging: Array.isArray(e.messaging), messaging: e.messaging }))),
+      "postbackEvents:",
+      JSON.stringify(postbackEvents)
+    );
+
     for (const event of postbackEvents) {
       await queue.add(
         POSTBACK_JOB_NAME,
