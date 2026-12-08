@@ -430,6 +430,8 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
     orderBy: { createdAt: "asc" },
   });
 
+  console.log("[comment-debug]", JSON.stringify({ instagramAccountId, accountConnectionId: job.data.accountConnectionId, commentText, mediaId, originalMediaId, automationsFound: automations.length, automationIds: automations.map(a => a.id) }));
+
   // Set once this job has left the comment's DM to another job: it was held for
   // later (the requeued job runs every campaign again) or another job already
   // holds its slot. Public replies still go out for the remaining campaigns.
