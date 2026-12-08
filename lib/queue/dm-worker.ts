@@ -1076,7 +1076,9 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
     .split(":");
   const fromOpeningDm = marker === "open";
 
-  console.log("[postback-debug] start", JSON.stringify({ instagramAccountId, userId, payload, fallback, automationId, fromOpeningDm }));
+  console.log("[postback-debug] start", JSON.stringify({ instagramAccountId, userId, payload, fallback, automationId, fromOpeningDm, accountConnectionId: job.data.accountConnectionId }));
+  const rawAutomation = await prisma.automation.findUnique({ where: { id: automationId } });
+  console.log("[postback-debug] raw automation lookup", JSON.stringify(rawAutomation ? { isActive: rawAutomation.isActive, instagramAccountId: rawAutomation.instagramAccountId, workspaceId: rawAutomation.workspaceId } : null));
 
   const automation = await prisma.automation.findFirst({
     where: { id: automationId, isActive: true, ...connectionScope(job.data) },
